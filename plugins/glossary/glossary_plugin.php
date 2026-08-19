@@ -52,7 +52,7 @@ function block_grade_me_query_glossary($gradebookusers) {
               WHERE r.contextid IN (
                     SELECT cx.id
                       FROM {context} cx
-                     WHERE cx.contextlevel = 70
+                     WHERE cx.contextlevel = " . CONTEXT_MODULE . "
                        AND cx.instanceid = bgm.coursemoduleid
                     )
              )";

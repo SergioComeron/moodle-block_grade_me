@@ -24,9 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2024100700;
-$plugin->requires = 2024100700;
-$plugin->cron = 3600;
+$plugin->version = 2026042000;
+$plugin->requires = 2025041400; // Moodle 5.0.
+$plugin->supported = [500, 502];
 $plugin->component = 'block_grade_me';
-$plugin->maturity = MATURITY_STABLE;
-$plugin->release = '4.5.0.0';
+$plugin->maturity = MATURITY_BETA;
+$plugin->release = '5.2.0.0';

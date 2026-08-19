@@ -52,3 +52,10 @@ $string['grade_me_tools_desc'] = '<p><a href="{$a}/blocks/grade_me/quiz_update_n
 
 $string['quiz_update_ngrade_complete'] = 'Update complete';
 $string['quiz_update_ngrade_success'] = 'Quiz attempt list successfully updated, currently there is {$a} questions needing grading.';
+
+$string['privacy:metadata:block_grade_me_quiz_ngrade'] = 'Cache of quiz attempts that still need manual grading.';
+$string['privacy:metadata:block_grade_me_quiz_ngrade:userid'] = 'The student who submitted the quiz attempt.';
+$string['privacy:metadata:block_grade_me_quiz_ngrade:quizid'] = 'The quiz that contains the attempt.';
+$string['privacy:metadata:block_grade_me_quiz_ngrade:attemptid'] = 'The quiz attempt unique identifier.';
+$string['privacy:metadata:block_grade_me_quiz_ngrade:courseid'] = 'The course that contains the quiz.';
+$string['privacy:metadata:block_grade_me_quiz_ngrade:questionattemptstepid'] = 'The question attempt step waiting for a grade.';
