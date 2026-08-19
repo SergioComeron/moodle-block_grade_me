@@ -17,9 +17,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
-require_once($CFG->dirroot . '/question/engine/states.php');
-
-require_once($CFG->dirroot . '/question/engine/lib.php');
+if (!class_exists('question_state')) {
+    require_once($CFG->dirroot . '/question/engine/states.php');
+}
+if (!class_exists('question_engine')) {
+    require_once($CFG->dirroot . '/question/engine/lib.php');
+}
 
 function block_grade_me_required_capability_quiz() {
     $enabledplugins['quiz'] = array(

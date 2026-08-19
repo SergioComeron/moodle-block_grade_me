@@ -111,20 +111,20 @@ class block_grade_me extends block_base {
 
                         foreach ($rs as $r) {
                             if ($r->itemmodule == 'assign' && $r->maxattempts != '1') {
-                                /* Check to be sure its the most recent attempt being graded */
-                                $iteminstance = $r->iteminstance;
-                                $userid = $r->userid;
-                                $attemptnumber = $r->attemptnumber;
-                                $sql = 'select MAX(attemptnumber) from {assign_submission} where assignment = ' . $iteminstance .
-                                       ' and userid = ' . $userid;
-                                $maxattempt = $DB->get_field_sql($sql);
-                                if ($maxattempt == $attemptnumber) {
+                                // Check to be sure its the most recent attempt being graded.
+                                $maxattempt = $DB->get_field_sql(
+                                    'SELECT MAX(attemptnumber) FROM {assign_submission}
+                                      WHERE assignment = ? AND userid = ?',
+                                    [$r->iteminstance, $r->userid]
+                                );
+                                if ($maxattempt == $r->attemptnumber) {
                                     $gradeables = block_grade_me_array($gradeables, $r);
                                 }
                             } else {
                                 $gradeables = block_grade_me_array($gradeables, $r);
                             }
                         }
+                        $rs->close();
                     }
                 }
             }

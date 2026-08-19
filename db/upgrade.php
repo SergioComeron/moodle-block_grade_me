@@ -108,5 +108,17 @@ function xmldb_block_grade_me_upgrade($oldversion, $block) {
         // Grade me  savepoint reached.
         upgrade_block_savepoint(true, 2016120503, 'grade_me');
     }
+
+    if ($oldversion < 2026042000) {
+        // The quiz ngrade index was incorrectly declared inside <KEYS> (see GitHub #100).
+        $table = new xmldb_table('block_grade_me_quiz_ngrade');
+        $index = new xmldb_index('userid-questionattemptstepid', XMLDB_INDEX_NOTUNIQUE, ['userid', 'questionattemptstepid']);
+        if ($dbman->table_exists($table) && !$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+
+        upgrade_block_savepoint(true, 2026042000, 'grade_me');
+    }
+
     return true;
 }

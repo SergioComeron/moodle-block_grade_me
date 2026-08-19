@@ -134,7 +134,7 @@ function block_grade_me_tree($course) {
                     onclick="$(\'dt#courseid' . $courseid . ' > div.toggle\')
                     .toggleClass(\'open\');$(\'dt#courseid' . $courseid . ' ~ dd\')
                     .toggleClass(\'block_grade_me_hide\');">
-                        <span class="sr-only">Toggle Section</span>
+                        <span class="visually-hidden">Toggle Section</span>
                 </div>
                 <a href="' . $courselink . '" class="grademe-course-name"' . $coursetitle . '">' . $coursename . '</a>
               </dt>' . "\n";
@@ -164,7 +164,7 @@ function block_grade_me_tree($course) {
                     onclick="$(\'dd#cmid' . $coursemoduleid . ' > div div.toggle\')
                     .toggleClass(\'open\');$(\'dd#cmid' . $coursemoduleid . ' > ul\')
                     .toggleClass(\'block_grade_me_hide\');">
-                        <span class="sr-only">Toggle Section</span>
+                        <span class="visually-hidden">Toggle Section</span>
                     </div>' . "\n";
         $text .= '<a href="' . $gradelink . '" class="grademe-course-icon" title="'
                  . $moduletitle . '">' . $moduleicon . '</a>' . "\n";
@@ -202,20 +202,23 @@ function block_grade_me_tree($course) {
             $submissiontitle = get_string('link_grade_img', 'block_grade_me', array());
             $altmark = get_string('alt_mark', 'block_grade_me', array());
 
-            $user = $DB->get_record('user', array('id' => $userid));
+            $user = $DB->get_record('user', ['id' => $userid]);
+            if (!$user) {
+                continue;
+            }
 
             $userfirst = $user->firstname;
-            $userfirstlast = $user->firstname . ' ' . $user->lastname;
+            $userfirstlast = fullname($user);
             $userprofiletitle = get_string('link_user_profile', 'block_grade_me', array('first_name' => $userfirst));
+            $userprofileurl = (new moodle_url('/user/view.php', ['id' => $userid, 'course' => $courseid]))->out(false);
 
             $text .= '<li class="gradable">';  // Open gradable.
             $text .= '<a class="gradable-icon" href="' . $submissionlink . '" title="' . $submissiontitle . '">
                         <i class="fa fa-check" aria-hidden="true"></i>
-                        <span class="sr-only">' . $submissiontitle . '</span>
+                        <span class="visually-hidden">' . $submissiontitle . '</span>
                       </a>';
             $text .= '<div class="gradable-wrap">';
-            $text .= '<a class="gradable-user" href="' . $CFG->wwwroot . '/user/view.php?id=' . $userid
-                     . '&amp;course=' . $courseid . '" title="' . $userprofiletitle . '">';
+            $text .= '<a class="gradable-user" href="' . $userprofileurl . '" title="' . $userprofiletitle . '">';
             $text .= $userfirstlast;
             $text .= '</a>';
             $text .= '<div class="gradable-date">' . userdate($timesubmitted, $datetimestring) . '</div>';
@@ -249,7 +252,14 @@ function block_grade_me_cache_grade_data() {
     // Get the id for each plugin name.
     $enabledpluginsid = array();
     foreach ($enabledplugins as $plugin) {
-        $enabledpluginsid[] = $DB->get_field('modules', 'id', array('name' => $plugin));
+        $moduleid = $DB->get_field('modules', 'id', ['name' => $plugin]);
+        if ($moduleid) {
+            $enabledpluginsid[] = $moduleid;
+        }
+    }
+    if (empty($enabledpluginsid)) {
+        set_config('cachedatalast', time(), 'block_grade_me');
+        return true;
     }
     $timedif = time() - $lastrun;
     // Check the size of the grade me table. If its 0, then ignore time stamp.
@@ -360,6 +370,7 @@ function block_grade_me_cache_grade_data() {
                     $DB->update_record('block_grade_me', $params);
                 }
             }
+            $rs->close();
             //
             // Build the quiz table per course. Cannot do this in bulk
             // because temp tables can cause large disk usage.
@@ -419,9 +430,11 @@ function block_grade_me_cache_grade_data() {
                     }
                 }
             }
+            $rsq->close();
 
         }
     }
+    $courselist->close();
     set_config('cachedatalast', time(), 'block_grade_me');
     return true;
 }
